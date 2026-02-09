@@ -1,0 +1,1741 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Interest Calculator | Financial Tool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* CSS Variables */
+        :root {
+            --primary-color: #6366f1;
+            --primary-dark: #4f46e5;
+            --secondary-color: #10b981;
+            --accent-color: #f59e0b;
+            --danger-color: #ef4444;
+
+            --bg-primary: #0f172a;
+            --bg-secondary: #1e293b;
+            --bg-card: #334155;
+
+            --text-primary: #f8fafc;
+            --text-secondary: #cbd5e1;
+            --text-muted: #94a3b8;
+
+            --border-radius: 16px;
+            --transition: 0.3s ease;
+            --shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background: linear-gradient(135deg, var(--bg-primary) 0%, #1a2332 100%);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .app-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+            width: 100%;
+        }
+
+        /* Header */
+        .header {
+            text-align: center;
+            margin-bottom: 3rem;
+            animation: fadeInDown 0.6s ease;
+        }
+
+        .logo {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 1rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .logo-icon {
+            font-size: 3rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+
+            0%,
+            100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .tagline {
+            color: var(--text-secondary);
+            font-size: 1.1rem;
+        }
+
+        /* Calculator Type Selector */
+        .calculator-selector {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 2rem;
+            background-color: var(--bg-secondary);
+            padding: 0.5rem;
+            border-radius: var(--border-radius);
+            animation: fadeIn 0.6s ease 0.2s backwards;
+        }
+
+        .calc-type-btn {
+            flex: 1;
+            padding: 1rem;
+            border: none;
+            background: transparent;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 600;
+            border-radius: 12px;
+            cursor: pointer;
+            transition: var(--transition);
+        }
+
+        .calc-type-btn:hover {
+            background-color: rgba(255, 255, 255, 0.05);
+            color: var(--text-primary);
+        }
+
+        .calc-type-btn.active {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        /* Calculator Panel */
+        .calculator-panel {
+            background-color: var(--bg-secondary);
+            padding: 2.5rem;
+            border-radius: var(--border-radius);
+            box-shadow: var(--shadow-lg);
+            animation: fadeIn 0.6s ease 0.4s backwards;
+        }
+
+        .calculator-panel.hidden {
+            display: none;
+        }
+
+        .calculator-panel h2 {
+            font-size: 1.8rem;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .formula {
+            color: var(--text-muted);
+            font-size: 0.95rem;
+            margin-bottom: 2rem;
+            font-style: italic;
+        }
+
+        /* Input Grid */
+        .input-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .input-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .input-group label {
+            color: var(--text-secondary);
+            font-weight: 600;
+            font-size: 0.9rem;
+        }
+
+        .input-group input,
+        .input-group select {
+            padding: 1rem;
+            background-color: var(--bg-card);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            color: var(--text-primary);
+            font-size: 1rem;
+            transition: var(--transition);
+        }
+
+        .input-group input:focus,
+        .input-group select:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.1);
+        }
+
+        .input-group input::placeholder {
+            color: var(--text-muted);
+        }
+
+        /* Button */
+        .btn {
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 12px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: var(--transition);
+            width: 100%;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+            color: white;
+            box-shadow: 0 4px 15px rgba(99, 102, 241, 0.4);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(99, 102, 241, 0.6);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        /* Result Panel */
+        .result-panel {
+            margin-top: 2rem;
+            padding-top: 2rem;
+            border-top: 2px solid rgba(255, 255, 255, 0.1);
+            animation: slideUp 0.5s ease;
+        }
+
+        .result-panel.hidden {
+            display: none;
+        }
+
+        @keyframes slideUp {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .result-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1.5rem;
+            margin-bottom: 2rem;
+        }
+
+        .result-card {
+            background-color: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            border: 2px solid rgba(255, 255, 255, 0.05);
+            transition: var(--transition);
+        }
+
+        .result-card:hover {
+            transform: translateY(-3px);
+            border-color: var(--primary-color);
+        }
+
+        .result-label {
+            color: var(--text-muted);
+            font-size: 0.85rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .result-value {
+            font-size: 1.8rem;
+            font-weight: 700;
+        }
+
+        .result-value.interest {
+            color: var(--accent-color);
+            text-shadow: 0 0 20px rgba(245, 158, 11, 0.3);
+        }
+
+        .result-value.total {
+            color: var(--secondary-color);
+            text-shadow: 0 0 20px rgba(16, 185, 129, 0.3);
+        }
+
+        .result-value.emi {
+            color: var(--primary-color);
+            text-shadow: 0 0 20px rgba(99, 102, 241, 0.3);
+        }
+
+        /* Breakdown */
+        .breakdown {
+            background-color: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            color: var(--text-secondary);
+            line-height: 1.8;
+        }
+
+        .breakdown h3 {
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.5rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+
+        /* Schedule Table */
+        .schedule-table {
+            margin-top: 2rem;
+            animation: slideUp 0.5s ease;
+        }
+
+        .schedule-table h3 {
+            color: var(--text-primary);
+            margin-bottom: 1rem;
+            font-size: 1.2rem;
+        }
+
+        .schedule-table table {
+            width: 100%;
+            border-collapse: collapse;
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            overflow: hidden;
+        }
+
+        .schedule-table thead {
+            background: linear-gradient(135deg, var(--primary-color), var(--primary-dark));
+        }
+
+        .schedule-table th {
+            padding: 1rem;
+            text-align: left;
+            font-weight: 600;
+            color: white;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .schedule-table td {
+            padding: 0.75rem 1rem;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            color: var(--text-secondary);
+        }
+
+        .schedule-table tbody tr:hover {
+            background-color: rgba(99, 102, 241, 0.1);
+        }
+
+        .schedule-table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .schedule-table .highlight {
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .schedule-table .principal-col {
+            color: var(--secondary-color);
+        }
+
+        .schedule-table .interest-col {
+            color: var(--accent-color);
+        }
+
+        .schedule-table .balance-col {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+
+        /* Button Secondary */
+        .btn-secondary {
+            background: linear-gradient(135deg, var(--secondary-color), #059669);
+            color: white;
+            box-shadow: 0 4px 15px rgba(16, 185, 129, 0.4);
+        }
+
+        .btn-secondary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(16, 185, 129, 0.6);
+        }
+
+        .btn-secondary:active {
+            transform: translateY(0);
+        }
+
+        /* Print Styles for PDF */
+        @media print {
+            body {
+                background: white !important;
+                color: #000000 !important;
+            }
+
+            .calculator-selector,
+            .btn,
+            .footer {
+                display: none !important;
+            }
+
+            .calculator-panel {
+                box-shadow: none !important;
+                background: white !important;
+                color: #000000 !important;
+            }
+
+            .calculator-panel h2,
+            .calculator-panel h3,
+            .breakdown h3,
+            .schedule-table h3 {
+                color: #000000 !important;
+            }
+
+            .formula {
+                color: #333333 !important;
+            }
+
+            .result-card {
+                background: #f5f5f5 !important;
+                border: 1px solid #cccccc !important;
+            }
+
+            .result-label {
+                color: #666666 !important;
+            }
+
+            .result-value {
+                color: #000000 !important;
+                text-shadow: none !important;
+            }
+
+            .result-value.interest,
+            .result-value.total,
+            .result-value.emi {
+                color: #000000 !important;
+                text-shadow: none !important;
+                font-weight: 700 !important;
+            }
+
+            .breakdown {
+                background: #f9f9f9 !important;
+                color: #000000 !important;
+                border: 1px solid #dddddd !important;
+            }
+
+            .breakdown-item {
+                color: #000000 !important;
+                border-bottom: 1px solid #e0e0e0 !important;
+            }
+
+            .breakdown-item span {
+                color: #333333 !important;
+            }
+
+            .breakdown-item strong {
+                color: #000000 !important;
+            }
+
+            .schedule-table table {
+                page-break-inside: avoid;
+                background: white !important;
+                border: 1px solid #cccccc !important;
+            }
+
+            .schedule-table thead {
+                background: #333333 !important;
+            }
+
+            .schedule-table th {
+                color: white !important;
+                background: #333333 !important;
+                border: 1px solid #333333 !important;
+            }
+
+            .schedule-table td {
+                color: #000000 !important;
+                border: 1px solid #dddddd !important;
+                background: white !important;
+            }
+
+            .schedule-table .highlight {
+                color: #000000 !important;
+                font-weight: 600 !important;
+            }
+
+            .schedule-table .principal-col,
+            .schedule-table .interest-col,
+            .schedule-table .balance-col {
+                color: #000000 !important;
+                font-weight: 600 !important;
+            }
+
+            .schedule-table tbody tr:hover {
+                background-color: white !important;
+            }
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 3rem;
+            padding: 2rem;
+            color: var(--text-muted);
+            animation: fadeIn 0.6s ease 0.6s backwards;
+        }
+
+        /* Animations */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes fadeInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .app-container {
+                padding: 1rem;
+            }
+
+            .header h1 {
+                font-size: 2rem;
+            }
+
+            .calculator-selector {
+                flex-direction: column;
+            }
+
+            .calculator-panel {
+                padding: 1.5rem;
+            }
+
+            .input-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Header -->
+        <header class="header">
+            <div class="logo">
+                <div class="logo-icon">💰</div>
+                <h1>Interest Calculator</h1>
+            </div>
+            <p class="tagline">Calculate Simple & Compound Interest with Ease</p>
+        </header>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Calculator Type Selector -->
+            <div class="calculator-selector">
+                <button class="calc-type-btn active" data-type="simple">Simple Interest</button>
+                <button class="calc-type-btn" data-type="compound">Compound Interest</button>
+                <button class="calc-type-btn" data-type="emi">EMI Calculator</button>
+                <button class="calc-type-btn" data-type="reducing">Reducing EMI</button>
+                <button class="calc-type-btn" data-type="daywise">Daywise Interest</button>
+                <button class="calc-type-btn" data-type="rd">RD Calculator</button>
+            </div>
+
+            <!-- Simple Interest Calculator -->
+            <div id="simple-calculator" class="calculator-panel active">
+                <h2>Simple Interest Calculator</h2>
+                <p class="formula">Formula: SI = (P × R × T) / 100</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="si-principal">Principal Amount (₹)</label>
+                        <input type="number" id="si-principal" placeholder="10000" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="si-rate">Rate of Interest (% per annum)</label>
+                        <input type="number" id="si-rate" placeholder="10" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="si-time">Time Period (years)</label>
+                        <input type="number" id="si-time" placeholder="2" step="0.01">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateSimpleInterest()">Calculate</button>
+
+                <div id="si-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Simple Interest</span>
+                            <span class="result-value interest" id="si-interest">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Amount</span>
+                            <span class="result-value total" id="si-total">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="breakdown" id="si-breakdown"></div>
+                </div>
+            </div>
+
+            <!-- Compound Interest Calculator -->
+            <div id="compound-calculator" class="calculator-panel hidden">
+                <h2>Compound Interest Calculator</h2>
+                <p class="formula">Formula: A = P(1 + r/n)^(nt)</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="ci-principal">Principal Amount (₹)</label>
+                        <input type="number" id="ci-principal" placeholder="10000" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="ci-rate">Annual Interest Rate (%)</label>
+                        <input type="number" id="ci-rate" placeholder="10" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="ci-time">Time Period (years)</label>
+                        <input type="number" id="ci-time" placeholder="2" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="ci-frequency">Compounding Frequency</label>
+                        <select id="ci-frequency">
+                            <option value="1">Annually</option>
+                            <option value="2">Semi-Annually</option>
+                            <option value="4" selected>Quarterly</option>
+                            <option value="12">Monthly</option>
+                            <option value="365">Daily</option>
+                        </select>
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateCompoundInterest()">Calculate</button>
+
+                <div id="ci-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Compound Interest</span>
+                            <span class="result-value interest" id="ci-interest">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Amount</span>
+                            <span class="result-value total" id="ci-total">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="breakdown" id="ci-breakdown"></div>
+                    <button class="btn btn-secondary" onclick="downloadCompoundReport()" style="margin-top: 1rem;">📥
+                        Download Report</button>
+                    <div id="ci-schedule" class="schedule-table"></div>
+                </div>
+            </div>
+
+            <!-- EMI Calculator -->
+            <div id="emi-calculator" class="calculator-panel hidden">
+                <h2>EMI Calculator</h2>
+                <p class="formula">Formula: EMI = [P × r × (1+r)^n] / [(1+r)^n - 1]</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="emi-principal">Loan Amount (₹)</label>
+                        <input type="number" id="emi-principal" placeholder="500000" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="emi-rate">Annual Interest Rate (%)</label>
+                        <input type="number" id="emi-rate" placeholder="10" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="emi-tenure">Loan Tenure (months)</label>
+                        <input type="number" id="emi-tenure" placeholder="60" step="1">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateEMI()">Calculate</button>
+
+                <div id="emi-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Monthly EMI</span>
+                            <span class="result-value emi" id="emi-amount">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Interest</span>
+                            <span class="result-value interest" id="emi-interest">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Payment</span>
+                            <span class="result-value total" id="emi-total">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="breakdown" id="emi-breakdown"></div>
+                    <button class="btn btn-secondary" onclick="downloadEMIReport()" style="margin-top: 1rem;">📥
+                        Download Report</button>
+                    <div id="emi-schedule" class="schedule-table"></div>
+                </div>
+            </div>
+
+            <!-- Reducing EMI Calculator -->
+            <div id="reducing-calculator" class="calculator-panel hidden">
+                <h2>Reducing EMI Calculator (Fixed Principal)</h2>
+                <p class="formula">Reducing Balance: Fixed Principal + Interest on Current Balance</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="red-principal">Loan Amount (₹)</label>
+                        <input type="number" id="red-principal" placeholder="500000" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="red-rate">Annual Interest Rate (%)</label>
+                        <input type="number" id="red-rate" placeholder="10" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="red-tenure">Loan Tenure (months)</label>
+                        <input type="number" id="red-tenure" placeholder="60" step="1">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateReducingEMI()">Calculate</button>
+
+                <div id="red-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">First Month EMI</span>
+                            <span class="result-value emi" id="red-emi-first">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Last Month EMI</span>
+                            <span class="result-value total" id="red-emi-last">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Interest</span>
+                            <span class="result-value interest" id="red-interest">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Payment</span>
+                            <span class="result-value total" id="red-total">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="breakdown" id="red-breakdown"></div>
+                    <button class="btn btn-secondary" onclick="downloadReducingReport()" style="margin-top: 1rem;">📥
+                        Download Report</button>
+                    <div id="red-schedule" class="schedule-table"></div>
+                </div>
+            </div>
+
+            <!-- Daywise Calculator -->
+            <div id="daywise-calculator" class="calculator-panel hidden">
+                <h2>Daywise Interest Calculator</h2>
+                <p class="formula">Formula: Interest = (Principal × Rate × Days) / (100 × 365)</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="dw-principal">Principal Amount (₹)</label>
+                        <input type="number" id="dw-principal" placeholder="10000" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="dw-rate">Rate of Interest (%)</label>
+                        <input type="number" id="dw-rate" placeholder="10" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="dw-start-date">Start Date</label>
+                        <input type="date" id="dw-start-date">
+                    </div>
+                    <div class="input-group">
+                        <label for="dw-current-date">Current Date (End Date)</label>
+                        <input type="date" id="dw-current-date">
+                    </div>
+                    <div class="input-group">
+                        <label for="dw-days-display">Total Days</label>
+                        <input type="text" id="dw-days-display" readonly placeholder="0"
+                            style="background-color: rgba(99, 102, 241, 0.1); border-color: var(--primary-color); font-weight: bold; cursor: default;">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateDaywiseInterest()">Calculate</button>
+
+                <div id="dw-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Total Days</span>
+                            <span class="result-value days" id="dw-total-days">0</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Interest Earned</span>
+                            <span class="result-value interest" id="dw-interest">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Total Amount</span>
+                            <span class="result-value total" id="dw-total">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="breakdown" id="dw-breakdown"></div>
+                </div>
+            </div>
+
+            <!-- RD Calculator -->
+            <div id="rd-calculator" class="calculator-panel hidden">
+                <h2>Recurring Deposit (RD) Calculator</h2>
+                <p class="formula">Formula: Maturity Value calculated with quarterly compounding</p>
+
+                <div class="input-grid">
+                    <div class="input-group">
+                        <label for="rd-deposit">Monthly Deposit (₹)</label>
+                        <input type="number" id="rd-deposit" placeholder="1000" step="1">
+                    </div>
+                    <div class="input-group">
+                        <label for="rd-rate">Annual Interest Rate (%)</label>
+                        <input type="number" id="rd-rate" placeholder="7" step="0.01">
+                    </div>
+                    <div class="input-group">
+                        <label for="rd-tenure">Tenure (Months)</label>
+                        <input type="number" id="rd-tenure" placeholder="12" step="1">
+                    </div>
+                </div>
+
+                <button class="btn btn-primary" onclick="calculateRD()">Calculate</button>
+
+                <div id="rd-result" class="result-panel hidden">
+                    <div class="result-grid">
+                        <div class="result-card">
+                            <span class="result-label">Total Investment</span>
+                            <span class="result-value total" id="rd-total-investment">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Interest Earned</span>
+                            <span class="result-value interest" id="rd-total-interest">₹0.00</span>
+                        </div>
+                        <div class="result-card">
+                            <span class="result-label">Maturity Value</span>
+                            <span class="result-value emi" id="rd-maturity-value">₹0.00</span>
+                        </div>
+                    </div>
+                    <div class="breakdown" id="rd-breakdown"></div>
+                    <button class="btn btn-secondary" onclick="downloadRDReport()" style="margin-top: 1rem;">📥
+                        Download Report</button>
+                    <div id="rd-schedule" class="schedule-table"></div>
+                </div>
+            </div>
+        </main>
+
+        <!-- Footer -->
+        <footer class="footer">
+            <p>Built with ❤️ Vasant Bhor for financial calculations</p>
+        </footer>
+    </div>
+
+    <script>
+        /**
+         * Interest Calculator JavaScript
+         * Handles Simple Interest, Compound Interest, and EMI calculations
+         */
+
+        // Calculator Type Switching
+        document.querySelectorAll('.calc-type-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                // Update active button
+                document.querySelectorAll('.calc-type-btn').forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+
+                // Show corresponding calculator
+                const type = btn.dataset.type;
+                document.querySelectorAll('.calculator-panel').forEach(panel => panel.classList.add('hidden'));
+                document.getElementById(`${type}-calculator`).classList.remove('hidden');
+            });
+        });
+
+        // Simple Interest Calculator
+        function calculateSimpleInterest() {
+            const principal = parseFloat(document.getElementById('si-principal').value);
+            const rate = parseFloat(document.getElementById('si-rate').value);
+            const time = parseFloat(document.getElementById('si-time').value);
+
+            if (!principal || !rate || !time) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Formula: SI = (P × R × T) / 100
+            const interest = (principal * rate * time) / 100;
+            const total = principal + interest;
+
+            // Display results
+            document.getElementById('si-interest').innerText = `₹${interest.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('si-total').innerText = `₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            // Show breakdown
+            const breakdown = document.getElementById('si-breakdown');
+            breakdown.innerHTML = `
+        <h3>Calculation Breakdown</h3>
+        <div class="breakdown-item">
+            <span>Principal Amount:</span>
+            <strong>₹${principal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Rate of Interest:</span>
+            <strong>${rate}% per annum</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Time Period:</span>
+            <strong>${time} years</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Simple Interest:</span>
+            <strong style="color: var(--accent-color)">₹${interest.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Total Amount (P + SI):</span>
+            <strong style="color: var(--secondary-color)">₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+    `;
+
+            document.getElementById('si-result').classList.remove('hidden');
+        }
+
+        // Compound Interest Calculator
+        function calculateCompoundInterest() {
+            const principal = parseFloat(document.getElementById('ci-principal').value);
+            const rate = parseFloat(document.getElementById('ci-rate').value);
+            const time = parseFloat(document.getElementById('ci-time').value);
+            const frequency = parseInt(document.getElementById('ci-frequency').value);
+
+            if (!principal || !rate || !time) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Formula: A = P(1 + r/n)^(nt)
+            const r = rate / 100;
+            const n = frequency;
+            const t = time;
+            const amount = principal * Math.pow((1 + r / n), n * t);
+            const interest = amount - principal;
+
+            // Display results
+            document.getElementById('ci-interest').innerText = `₹${interest.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('ci-total').innerText = `₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            // Get frequency name
+            const frequencyNames = {
+                1: 'Annually',
+                2: 'Semi-Annually',
+                4: 'Quarterly',
+                12: 'Monthly',
+                365: 'Daily'
+            };
+
+            // Show breakdown
+            const breakdown = document.getElementById('ci-breakdown');
+            breakdown.innerHTML = `
+        <h3>Calculation Breakdown</h3>
+        <div class="breakdown-item">
+            <span>Principal Amount:</span>
+            <strong>₹${principal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Annual Interest Rate:</span>
+            <strong>${rate}%</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Time Period:</span>
+            <strong>${time} years</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Compounding Frequency:</span>
+            <strong>${frequencyNames[frequency]} (${frequency} times/year)</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Compound Interest:</span>
+            <strong style="color: var(--accent-color)">₹${interest.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Total Amount:</span>
+            <strong style="color: var(--secondary-color)">₹${amount.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Effective Annual Rate:</span>
+            <strong>${((Math.pow(1 + r / n, n) - 1) * 100).toFixed(2)}%</strong>
+        </div>
+    `;
+
+            // Generate Year-wise Breakdown
+            generateCompoundBreakdown(principal, rate, time, frequency);
+
+            document.getElementById('ci-result').classList.remove('hidden');
+        }
+
+        // Generate Compound Interest Year-wise Breakdown
+        function generateCompoundBreakdown(principal, rate, time, frequency) {
+            const scheduleContainer = document.getElementById('ci-schedule');
+            const r = rate / 100;
+            const n = frequency;
+
+            let scheduleHTML = `
+        <h3>📈 Year-wise Growth Breakdown</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Year</th>
+                    <th>Opening Balance</th>
+                    <th>Interest Earned</th>
+                    <th>Closing Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+            let currentBalance = principal;
+
+            for (let year = 1; year <= Math.ceil(time); year++) {
+                const openingBalance = currentBalance;
+                const yearsToCalculate = (year <= time) ? 1 : (time - Math.floor(time));
+                const closingBalance = openingBalance * Math.pow((1 + r / n), n * yearsToCalculate);
+                const interestEarned = closingBalance - openingBalance;
+
+                scheduleHTML += `
+            <tr>
+                <td class="highlight">${year}</td>
+                <td class="balance-col">₹${openingBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="interest-col">₹${interestEarned.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="principal-col">₹${closingBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            </tr>
+        `;
+
+                currentBalance = closingBalance;
+
+                if (year >= time) break;
+            }
+
+            scheduleHTML += `
+            </tbody>
+        </table>
+    `;
+
+            scheduleContainer.innerHTML = scheduleHTML;
+        }
+
+        // Download Compound Interest Report as PDF
+        function downloadCompoundReport() {
+            const element = document.getElementById('ci-result');
+
+            // Clone the element to avoid modifying the visible page
+            const clone = element.cloneNode(true);
+
+            // Apply dark text styles for PDF - MORE AGGRESSIVE
+            clone.style.cssText = 'color: #000000 !important; background: white !important;';
+
+            // Style ALL elements aggressively
+            const allElements = clone.querySelectorAll('*');
+            allElements.forEach(el => {
+                // Force black text on everything
+                el.style.cssText += 'color: #000000 !important; text-shadow: none !important;';
+
+                // Headings
+                if (el.tagName === 'H3' || el.tagName === 'H2') {
+                    el.style.cssText += 'color: #000000 !important; font-weight: bold !important;';
+                }
+
+                // Result values - make them bold black
+                if (el.classList.contains('result-value')) {
+                    el.style.cssText += 'color: #000000 !important; font-weight: 700 !important; text-shadow: none !important;';
+                }
+
+                // Result labels
+                if (el.classList.contains('result-label')) {
+                    el.style.cssText += 'color: #000000 !important;';
+                }
+
+                // Table headers - dark background, white text
+                if (el.tagName === 'TH') {
+                    el.style.cssText += 'background: #222222 !important; color: #ffffff !important; font-weight: bold !important;';
+                }
+
+                // Table cells - black text, white background
+                if (el.tagName === 'TD') {
+                    el.style.cssText += 'color: #000000 !important; background: white !important; font-weight: 600 !important;';
+                }
+
+                // Strong tags
+                if (el.tagName === 'STRONG') {
+                    el.style.cssText += 'color: #000000 !important; font-weight: 700 !important;';
+                }
+
+                // Span tags
+                if (el.tagName === 'SPAN') {
+                    el.style.cssText += 'color: #000000 !important;';
+                }
+            });
+
+            const opt = {
+                margin: 10,
+                filename: 'Compound_Interest_Report.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    useCORS: true
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(clone).save();
+        }
+
+        // EMI Calculator
+        function calculateEMI() {
+            const principal = parseFloat(document.getElementById('emi-principal').value);
+            const annualRate = parseFloat(document.getElementById('emi-rate').value);
+            const tenure = parseInt(document.getElementById('emi-tenure').value);
+
+            if (!principal || !annualRate || !tenure) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            // Formula: EMI = [P × r × (1+r)^n] / [(1+r)^n - 1]
+            const monthlyRate = annualRate / 12 / 100;
+            const n = tenure;
+
+            let emi;
+            if (monthlyRate === 0) {
+                emi = principal / n;
+            } else {
+                emi = (principal * monthlyRate * Math.pow(1 + monthlyRate, n)) / (Math.pow(1 + monthlyRate, n) - 1);
+            }
+
+            const totalPayment = emi * n;
+            const totalInterest = totalPayment - principal;
+
+            // Display results
+            document.getElementById('emi-amount').innerText = `₹${emi.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} `;
+            document.getElementById('emi-interest').innerText = `₹${totalInterest.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} `;
+            document.getElementById('emi-total').innerText = `₹${totalPayment.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })} `;
+
+            // Show breakdown
+            const breakdown = document.getElementById('emi-breakdown');
+            breakdown.innerHTML = `
+        <h3>Loan Summary</h3>
+        <div class="breakdown-item">
+            <span>Loan Amount:</span>
+            <strong>₹${principal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Annual Interest Rate:</span>
+            <strong>${annualRate}%</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Monthly Interest Rate:</span>
+            <strong>${(monthlyRate * 100).toFixed(4)}%</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Loan Tenure:</span>
+            <strong>${tenure} months (${(tenure / 12).toFixed(1)} years)</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Monthly EMI:</span>
+            <strong style="color: var(--primary-color)">₹${emi.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Total Interest Payable:</span>
+            <strong style="color: var(--accent-color)">₹${totalInterest.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Total Payment:</span>
+            <strong style="color: var(--secondary-color)">₹${totalPayment.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Interest Percentage:</span>
+            <strong>${((totalInterest / principal) * 100).toFixed(2)}% of loan amount</strong>
+        </div>
+    `;
+
+            // Generate Amortization Schedule
+            generateEMISchedule(principal, emi, monthlyRate, tenure);
+
+            document.getElementById('emi-result').classList.remove('hidden');
+        }
+
+        // Generate EMI Amortization Schedule
+        function generateEMISchedule(principal, emi, monthlyRate, tenure) {
+            const scheduleContainer = document.getElementById('emi-schedule');
+            let balance = principal;
+            let scheduleHTML = `
+        <h3>📊 Amortization Schedule</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>EMI</th>
+                    <th>Principal</th>
+                    <th>Interest</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+            for (let month = 1; month <= tenure; month++) {
+                const interestPaid = balance * monthlyRate;
+                const principalPaid = emi - interestPaid;
+                balance = Math.max(0, balance - principalPaid);
+
+                scheduleHTML += `
+            <tr>
+                <td class="highlight">${month}</td>
+                <td>₹${emi.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="principal-col">₹${principalPaid.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="interest-col">₹${interestPaid.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="balance-col">₹${balance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            </tr>
+        `;
+            }
+
+            scheduleHTML += `
+            </tbody>
+        </table>
+    `;
+
+            scheduleContainer.innerHTML = scheduleHTML;
+        }
+
+        // Download EMI Report as PDF
+        function downloadEMIReport() {
+            const element = document.getElementById('emi-result');
+
+            // Clone the element to avoid modifying the visible page
+            const clone = element.cloneNode(true);
+
+            // Apply dark text styles for PDF - MORE AGGRESSIVE
+            clone.style.cssText = 'color: #000000 !important; background: white !important;';
+
+            // Style ALL elements aggressively
+            const allElements = clone.querySelectorAll('*');
+            allElements.forEach(el => {
+                // Force black text on everything
+                el.style.cssText += 'color: #000000 !important; text-shadow: none !important;';
+
+                // Headings
+                if (el.tagName === 'H3' || el.tagName === 'H2') {
+                    el.style.cssText += 'color: #000000 !important; font-weight: bold !important;';
+                }
+
+                // Result values - make them bold black
+                if (el.classList.contains('result-value')) {
+                    el.style.cssText += 'color: #000000 !important; font-weight: 700 !important; text-shadow: none !important;';
+                }
+
+                // Result labels
+                if (el.classList.contains('result-label')) {
+                    el.style.cssText += 'color: #000000 !important;';
+                }
+
+                // Table headers - dark background, white text
+                if (el.tagName === 'TH') {
+                    el.style.cssText += 'background: #222222 !important; color: #ffffff !important; font-weight: bold !important;';
+                }
+
+                // Table cells - black text, white background
+                if (el.tagName === 'TD') {
+                    el.style.cssText += 'color: #000000 !important; background: white !important; font-weight: 600 !important;';
+                }
+
+                // Strong tags
+                if (el.tagName === 'STRONG') {
+                    el.style.cssText += 'color: #000000 !important; font-weight: 700 !important;';
+                }
+
+                // Span tags
+                if (el.tagName === 'SPAN') {
+                    el.style.cssText += 'color: #000000 !important;';
+                }
+            });
+
+            const opt = {
+                margin: 10,
+                filename: 'EMI_Report.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: {
+                    scale: 2,
+                    backgroundColor: '#ffffff',
+                    logging: false,
+                    useCORS: true
+                },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(clone).save();
+        }
+
+        // Add Enter key support for all inputs
+        document.querySelectorAll('input').forEach(input => {
+            input.addEventListener('keypress', (e) => {
+                if (e.key === 'Enter') {
+                    const panel = input.closest('.calculator-panel');
+                    if (panel.id === 'simple-calculator') calculateSimpleInterest();
+                    else if (panel.id === 'compound-calculator') calculateCompoundInterest();
+                    else if (panel.id === 'emi-calculator') calculateEMI();
+                    else if (panel.id === 'reducing-calculator') calculateReducingEMI();
+                    else if (panel.id === 'daywise-calculator') calculateDaywiseInterest();
+                    else if (panel.id === 'rd-calculator') calculateRD();
+                }
+            });
+        });
+
+        // Set default current date for daywise calculator
+        document.addEventListener('DOMContentLoaded', () => {
+            const today = new Date().toISOString().split('T')[0];
+            const currentDateInput = document.getElementById('dw-current-date');
+            if (currentDateInput) {
+                currentDateInput.value = today;
+            }
+
+            // Add event listeners for real-time day count
+            const startDateInput = document.getElementById('dw-start-date');
+            if (startDateInput && currentDateInput) {
+                startDateInput.addEventListener('change', updateDayCount);
+                currentDateInput.addEventListener('change', updateDayCount);
+            }
+        });
+
+        // Update day count in real-time
+        function updateDayCount() {
+            const startDateVal = document.getElementById('dw-start-date').value;
+            const endDateVal = document.getElementById('dw-current-date').value;
+            const daysDisplay = document.getElementById('dw-days-display');
+
+            if (startDateVal && endDateVal) {
+                const startDate = new Date(startDateVal);
+                const endDate = new Date(endDateVal);
+
+                if (endDate >= startDate) {
+                    const diffTime = Math.abs(endDate - startDate);
+                    const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+                    daysDisplay.value = diffDays;
+                } else {
+                    daysDisplay.value = 'Invalid Dates';
+                }
+            } else {
+                daysDisplay.value = '0';
+            }
+        }
+
+        // Daywise Interest Calculator
+        function calculateDaywiseInterest() {
+            const principal = parseFloat(document.getElementById('dw-principal').value);
+            const rate = parseFloat(document.getElementById('dw-rate').value);
+            const startDateVal = document.getElementById('dw-start-date').value;
+            const endDateVal = document.getElementById('dw-current-date').value;
+
+            if (!principal || !rate || !startDateVal || !endDateVal) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const startDate = new Date(startDateVal);
+            const endDate = new Date(endDateVal);
+
+            if (endDate < startDate) {
+                alert('End date cannot be before start date');
+                return;
+            }
+
+            // Calculate difference in days
+            const diffTime = Math.abs(endDate - startDate);
+            const diffDays = Math.ceil(diffTime / (1000 * 60 * 60 * 24));
+
+            // Update display field just in case
+            document.getElementById('dw-days-display').value = diffDays;
+
+            // Formula: Interest = (P * R * T) / (100 * 365)
+            // T is in years, so T = diffDays / 365
+            const interest = (principal * rate * diffDays) / (100 * 365);
+            const total = principal + interest;
+
+            // Display results
+            document.getElementById('dw-total-days').innerText = diffDays;
+            document.getElementById('dw-interest').innerText = `₹${interest.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('dw-total').innerText = `₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            // Show breakdown
+            const breakdown = document.getElementById('dw-breakdown');
+            breakdown.innerHTML = `
+        <h3>Calculation Breakdown</h3>
+        <div class="breakdown-item">
+            <span>Principal Amount:</span>
+            <strong>₹${principal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Rate of Interest:</span>
+            <strong>${rate}% per annum</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Time Period:</span>
+            <strong>${diffDays} days</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Interest Earned:</span>
+            <strong style="color: var(--accent-color)">₹${interest.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Total Amount (P + Interest):</span>
+            <strong style="color: var(--secondary-color)">₹${total.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+    `;
+
+            document.getElementById('dw-result').classList.remove('hidden');
+        }
+
+        // RD Calculator
+        function calculateRD() {
+            const deposit = parseFloat(document.getElementById('rd-deposit').value);
+            const annualRate = parseFloat(document.getElementById('rd-rate').value);
+            const tenure = parseInt(document.getElementById('rd-tenure').value);
+
+            if (!deposit || !annualRate || !tenure) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const r = annualRate / 400; // Quarterly interest rate factor
+            const n = tenure; // Total months
+
+            // Formula for Maturity Value with monthly installments and quarterly compounding
+            // M = P * [(1+r)^n/3 - 1] / [1 - (1+r)^-1/3]
+            const maturityValue = deposit * (Math.pow(1 + r, n / 3) - 1) / (1 - Math.pow(1 + r, -1 / 3));
+            const totalInvestment = deposit * n;
+            const totalInterest = maturityValue - totalInvestment;
+
+            // Display results
+            document.getElementById('rd-total-investment').innerText = `₹${totalInvestment.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('rd-total-interest').innerText = `₹${totalInterest.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('rd-maturity-value').innerText = `₹${maturityValue.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            // Show breakdown
+            const breakdown = document.getElementById('rd-breakdown');
+            breakdown.innerHTML = `
+        <h3>Calculation Breakdown</h3>
+        <div class="breakdown-item">
+            <span>Monthly Installment:</span>
+            <strong>₹${deposit.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Annual Interest Rate:</span>
+            <strong>${annualRate}%</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Compounding Frequency:</span>
+            <strong>Quarterly</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Tenure:</span>
+            <strong>${tenure} months</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Total Investment:</span>
+            <strong>₹${totalInvestment.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Total Interest Earned:</span>
+            <strong style="color: var(--accent-color)">₹${totalInterest.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Maturity Value:</span>
+            <strong style="color: var(--primary-color)">₹${maturityValue.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+    `;
+
+            // Generate Month-wise Schedule
+            generateRDSchedule(deposit, annualRate, tenure);
+
+            document.getElementById('rd-result').classList.remove('hidden');
+        }
+
+        // Generate RD Month-wise Schedule
+        function generateRDSchedule(deposit, annualRate, tenure) {
+            const scheduleContainer = document.getElementById('rd-schedule');
+            const r = annualRate / 400;
+            const monthlyFactor = Math.pow(1 + r, 1 / 3);
+
+            let scheduleHTML = `
+        <h3>📅 Month-wise Growth Schedule</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>Opening Balance</th>
+                    <th>Monthly Deposit</th>
+                    <th>Interest Earned</th>
+                    <th>Closing Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+            let currentBalance = 0;
+
+            for (let month = 1; month <= tenure; month++) {
+                const openingBalance = currentBalance;
+                const totalPrincipal = openingBalance + deposit;
+                const closingBalance = totalPrincipal * monthlyFactor;
+                const interestEarned = closingBalance - totalPrincipal;
+
+                scheduleHTML += `
+            <tr>
+                <td class="highlight">${month}</td>
+                <td class="balance-col">₹${openingBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td>₹${deposit.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="interest-col">₹${interestEarned.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="principal-col">₹${closingBalance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            </tr>
+        `;
+
+                currentBalance = closingBalance;
+            }
+
+            scheduleHTML += `
+            </tbody>
+        </table>
+    `;
+
+            scheduleContainer.innerHTML = scheduleHTML;
+        }
+
+        // Download RD Report as PDF
+        function downloadRDReport() {
+            const element = document.getElementById('rd-result');
+            const clone = element.cloneNode(true);
+            clone.style.cssText = 'color: #000000 !important; background: white !important;';
+
+            const allElements = clone.querySelectorAll('*');
+            allElements.forEach(el => {
+                el.style.cssText += 'color: #000000 !important; text-shadow: none !important;';
+                if (el.tagName === 'H3' || el.tagName === 'H2') el.style.cssText += 'color: #000000 !important; font-weight: bold !important;';
+                if (el.classList.contains('result-value')) el.style.cssText += 'color: #000000 !important; font-weight: 700 !important;';
+                if (el.tagName === 'TH') el.style.cssText += 'background: #222222 !important; color: #ffffff !important;';
+                if (el.tagName === 'TD') el.style.cssText += 'color: #000000 !important; background: white !important;';
+            });
+
+            const opt = {
+                margin: 10,
+                filename: 'RD_Report.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, backgroundColor: '#ffffff', logging: false, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(clone).save();
+        }
+
+        // Reducing EMI Calculator (Fixed Principal)
+        function calculateReducingEMI() {
+            const principal = parseFloat(document.getElementById('red-principal').value);
+            const annualRate = parseFloat(document.getElementById('red-rate').value);
+            const tenure = parseInt(document.getElementById('red-tenure').value);
+
+            if (!principal || !annualRate || !tenure) {
+                alert('Please fill in all fields');
+                return;
+            }
+
+            const monthlyPrincipal = principal / tenure;
+            const monthlyRate = annualRate / 12 / 100;
+
+            let totalInterest = 0;
+            let balance = principal;
+            let firstEMI = 0;
+            let lastEMI = 0;
+
+            for (let month = 1; month <= tenure; month++) {
+                const interestPaid = balance * monthlyRate;
+                const currentEMI = monthlyPrincipal + interestPaid;
+                totalInterest += interestPaid;
+                balance -= monthlyPrincipal;
+
+                if (month === 1) firstEMI = currentEMI;
+                if (month === tenure) lastEMI = currentEMI;
+            }
+
+            const totalPayment = principal + totalInterest;
+
+            // Display results
+            document.getElementById('red-emi-first').innerText = `₹${firstEMI.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('red-emi-last').innerText = `₹${lastEMI.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('red-interest').innerText = `₹${totalInterest.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+            document.getElementById('red-total').innerText = `₹${totalPayment.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}`;
+
+            // Show breakdown
+            const breakdown = document.getElementById('red-breakdown');
+            breakdown.innerHTML = `
+        <h3>Loan Summary (Reducing Balance)</h3>
+        <div class="breakdown-item">
+            <span>Loan Amount:</span>
+            <strong>₹${principal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Annual Interest Rate:</span>
+            <strong>${annualRate}%</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Monthly Principal Repayment:</span>
+            <strong>₹${monthlyPrincipal.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Loan Tenure:</span>
+            <strong>${tenure} months</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Initial EMI (Month 1):</span>
+            <strong style="color: var(--primary-color)">₹${firstEMI.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Final EMI (Month ${tenure}):</span>
+            <strong style="color: var(--primary-color)">₹${lastEMI.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Total Interest Payable:</span>
+            <strong style="color: var(--accent-color)">₹${totalInterest.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+        <div class="breakdown-item">
+            <span>Total Payment:</span>
+            <strong style="color: var(--secondary-color)">₹${totalPayment.toLocaleString('en-IN', { minimumFractionDigits: 2 })}</strong>
+        </div>
+    `;
+
+            // Generate Amortization Schedule
+            generateReducingEMISchedule(principal, monthlyPrincipal, monthlyRate, tenure);
+
+            document.getElementById('red-result').classList.remove('hidden');
+        }
+
+        // Generate Reducing EMI Amortization Schedule
+        function generateReducingEMISchedule(principal, monthlyPrincipal, monthlyRate, tenure) {
+            const scheduleContainer = document.getElementById('red-schedule');
+            let balance = principal;
+            let scheduleHTML = `
+        <h3>📊 Amortization Schedule (Reducing Balance)</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>Month</th>
+                    <th>EMI</th>
+                    <th>Principal</th>
+                    <th>Interest</th>
+                    <th>Balance</th>
+                </tr>
+            </thead>
+            <tbody>
+    `;
+
+            for (let month = 1; month <= tenure; month++) {
+                const interestPaid = balance * monthlyRate;
+                const currentEMI = monthlyPrincipal + interestPaid;
+                balance = Math.max(0, balance - monthlyPrincipal);
+
+                scheduleHTML += `
+            <tr>
+                <td class="highlight">${month}</td>
+                <td>₹${currentEMI.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="principal-col">₹${monthlyPrincipal.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="interest-col">₹${interestPaid.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+                <td class="balance-col">₹${balance.toLocaleString('en-IN', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</td>
+            </tr>
+        `;
+            }
+
+            scheduleHTML += `
+            </tbody>
+        </table>
+    `;
+
+            scheduleContainer.innerHTML = scheduleHTML;
+        }
+
+        // Download Reducing EMI Report as PDF
+        function downloadReducingReport() {
+            const element = document.getElementById('red-result');
+            const clone = element.cloneNode(true);
+            clone.style.cssText = 'color: #000000 !important; background: white !important;';
+
+            const allElements = clone.querySelectorAll('*');
+            allElements.forEach(el => {
+                el.style.cssText += 'color: #000000 !important; text-shadow: none !important;';
+                if (el.tagName === 'H3' || el.tagName === 'H2') el.style.cssText += 'color: #000000 !important; font-weight: bold !important;';
+                if (el.classList.contains('result-value')) el.style.cssText += 'color: #000000 !important; font-weight: 700 !important;';
+                if (el.tagName === 'TH') el.style.cssText += 'background: #222222 !important; color: #ffffff !important;';
+                if (el.tagName === 'TD') el.style.cssText += 'color: #000000 !important; background: white !important;';
+            });
+
+            const opt = {
+                margin: 10,
+                filename: 'Reducing_EMI_Report.pdf',
+                image: { type: 'jpeg', quality: 0.98 },
+                html2canvas: { scale: 2, backgroundColor: '#ffffff', logging: false, useCORS: true },
+                jsPDF: { unit: 'mm', format: 'a4', orientation: 'portrait' }
+            };
+
+            html2pdf().set(opt).from(clone).save();
+        }
+
+    </script>
+</body>
+
+</html>
